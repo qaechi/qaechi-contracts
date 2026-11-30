@@ -20,7 +20,7 @@ from .models import (
 )
 from .topics import Headers, Topics, schema_path
 
-__version__ = "0.0.0"  # x-release-please-version
+__version__ = "1.0.0"  # x-release-please-version
 
 __all__ = [
     "SPEC_VERSION",
