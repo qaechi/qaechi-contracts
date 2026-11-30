@@ -1,0 +1,56 @@
+# qaechi-contracts
+
+모든 [Qaechi](https://qaechi.github.io/) 모듈이 주고받는 메시지와 API 형식입니다. Python 모델과 JSON
+Schema로 제공합니다. 이 형식에 맞춰 발행자, 구독자, 클라이언트를 어떤 언어로 만들든 같은 메이저 버전의
+Qaechi 릴리스와 함께 동작합니다.
+
+[English](README.md) | [모듈 구성](https://qaechi.github.io/modules/)
+
+```bash
+pip install qaechi-contracts
+```
+
+```python
+from qaechi.contracts import JobMessage, JobRequest, ResultEvent, Topics
+
+msg = JobMessage(job_id="4f6c2a0e-...", request=JobRequest(
+    document_id="inv-2026-0042", source="invoices/0042.pdf", doc_type="invoice"))
+producer.produce(Topics.JOBS, key=msg.request.document_id, value=msg.to_json())
+
+event = ResultEvent.model_validate_json(record.value())   # Topics.RESULTS에서
+```
+
+## 들어 있는 것
+
+| 메시지 | 오가는 곳 | 스키마 |
+|---|---|---|
+| `JobRequest` | `POST /jobs` 본문 | [`job-request`](qaechi/contracts/schemas/v1/job-request.schema.json) |
+| `JobMessage` | Kafka `qaechi.parse.jobs`, 키 `documentId`. transactional outbox 같은 어떤 시스템이든 발행 가능 | [`job-message`](qaechi/contracts/schemas/v1/job-message.schema.json) |
+| `ResultEvent` | Kafka `qaechi.parse.results`, 키 `documentId`. 끝난 작업마다 하나 | [`result-event`](qaechi/contracts/schemas/v1/result-event.schema.json) |
+| `Extraction` | `GET /results/{id}`: 인용과 페이지가 붙은 값 | [`extraction`](qaechi/contracts/schemas/v1/extraction.schema.json) |
+
+헤더: 모든 메시지에 `traceparent`(W3C trace context), DLQ로 보낸 사본에 `qaechi-error`.
+기본 토픽 이름은 `Topics`에 있고, 모든 모듈에서 바꿀 수 있습니다.
+
+## 호환성 규칙
+
+- 모든 메시지에는 `specVersion`이 있습니다. 지금은 **1**입니다.
+- 같은 메이저 버전 안에서는 필드를 **추가만** 하고, 추가하는 필드는 선택 항목입니다. 읽는 쪽은 모르는
+  필드를 무시하므로, 오래된 구독자도 새 발행자와 계속 동작합니다.
+- 호환이 깨지는 변경은 `specVersion: "2"`, 이 패키지의 새 메이저 릴리스, 그리고 Qaechi 모듈이 두 버전을
+  모두 읽는 전환 기간을 뜻합니다.
+- **qaechi-contracts의 메이저 버전이 호환성의 기준입니다.** 같은 메이저 버전을 쓰는 서버와 클라이언트는
+  따로 올려도 됩니다.
+
+CI는 변경마다 두 가지를 확인합니다. 커밋된 JSON Schema가 모델과 같은지, 그리고 가장 최근에 배포된
+`qaechi-parser`가 내보내는 메시지가 스키마를 통과하는지입니다.
+
+## 다른 언어
+
+다른 언어는 JSON Schema(draft 2020-12)를 기준으로 합니다. `quicktype`이나 `datamodel-code-generator` 같은
+도구로 타입을 생성하세요. Java(`io.github.qaechi:qaechi-contracts`)와 TypeScript(`@qaechi/contracts`)
+패키지는 예정되어 있습니다.
+
+## 라이선스
+
+Apache-2.0. [LICENSE](LICENSE)를 참고하세요.

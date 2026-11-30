@@ -1,0 +1,140 @@
+"""The Qaechi wire contract, version 1.
+
+JSON on the wire is camelCase; Python attributes are snake_case. Every message carries
+`specVersion`. A reader accepts the major versions it knows and rejects the rest; new optional
+fields may be added within a major version, so readers must ignore fields they do not know.
+"""
+
+from __future__ import annotations
+
+from datetime import datetime
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+SPEC_VERSION = "1"
+
+FieldKind = Literal["text", "integer", "number", "date"]
+Groundedness = Literal["yes", "no", "unknown"]
+Route = Literal["parser", "llm", "stub"]
+JobStatus = Literal["queued", "running", "succeeded", "failed"]
+FinalStatus = Literal["succeeded", "failed"]
+Value = str | int | float | None
+
+
+def to_camel(name: str) -> str:
+    head, *rest = name.split("_")
+    return head + "".join(word.capitalize() for word in rest)
+
+
+class Base(BaseModel):
+    # extra="ignore": readers skip fields added by newer writers of the same major version.
+    model_config = ConfigDict(alias_generator=to_camel, populate_by_name=True, extra="ignore")
+
+    def to_json(self) -> bytes:
+        return self.model_dump_json(by_alias=True).encode()
+
+
+# Requests -------------------------------------------------------------------------------------
+
+class FieldSpec(Base):
+    """A field the caller wants extracted."""
+
+    name: str = Field(pattern=r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
+    kind: FieldKind = "text"
+    description: str = Field(default="", max_length=500)
+
+
+class JobRequest(Base):
+    """What to parse. Same body as `POST /jobs`."""
+
+    document_id: str = Field(min_length=1, max_length=200)
+    source: str = Field(min_length=1, max_length=1000,
+                        description="Path relative to the parser's configured source")
+    doc_type: str = Field(min_length=1, max_length=64)
+    fields: list[FieldSpec] = Field(default_factory=list, max_length=50)
+    lines: bool = False
+    period: str | None = Field(default=None, max_length=32)
+    source_kind: str | None = Field(default=None, max_length=64)
+    requested_by: str | None = Field(default=None, max_length=200,
+                                     description="Audit only; the parser does not authorize users")
+
+
+class JobMessage(Base):
+    """Kafka topic `qaechi.parse.jobs`, key = documentId. Any system may publish one."""
+
+    spec_version: Literal["1"] = SPEC_VERSION
+    job_id: str = Field(min_length=1, max_length=200)
+    request: JobRequest
+
+
+# Results --------------------------------------------------------------------------------------
+
+class Provenance(Base):
+    """Where a value came from. `quote` is cut from the source as-is."""
+
+    document_id: str
+    chunk_id: int | None = None
+    page: int | None = None
+    quote: str
+
+
+class FieldValue(Base):
+    value: Value = None
+    confidence: float = Field(default=0.0, ge=0, le=1)
+    provenance: Provenance | None = None
+
+
+class LineItem(Base):
+    label: str
+    amount: FieldValue
+
+
+class QuoteCheck(Base):
+    checked: int = 0
+    not_in_source: list[str] = Field(default_factory=list)
+
+
+class Extraction(Base):
+    """A proposal with evidence. `GET /results/{id}`. Callers decide whether to accept it."""
+
+    id: str
+    job_id: str | None = None
+    document_id: str
+    doc_type: str
+    route: Route
+    parser: str | None = None
+    parser_version: str | None = None
+    fields: dict[str, FieldValue] = Field(default_factory=dict)
+    lines: list[LineItem] = Field(default_factory=list)
+    total: FieldValue | None = None
+    groundedness: Groundedness = "unknown"
+    quote_check: QuoteCheck = Field(default_factory=QuoteCheck)
+    stub: bool = Field(default=False, description="True when nothing was read; never real values")
+    notes: list[str] = Field(default_factory=list)
+    payload: dict[str, Any] = Field(default_factory=dict)
+    created_at: datetime
+
+
+class ResultEvent(Base):
+    """Kafka topic `qaechi.parse.results`, key = documentId. One per finished job."""
+
+    spec_version: Literal["1"] = SPEC_VERSION
+    job_id: str
+    document_id: str
+    doc_type: str
+    status: FinalStatus
+    result_id: str | None = Field(default=None, description="Fetch with GET /results/{resultId}")
+    route: Route | None = None
+    groundedness: Groundedness | None = None
+    error: str | None = None
+    attempts: int = 0
+    finished_at: datetime | None = None
+
+
+MESSAGES: dict[str, type[Base]] = {
+    "job-request": JobRequest,
+    "job-message": JobMessage,
+    "result-event": ResultEvent,
+    "extraction": Extraction,
+}

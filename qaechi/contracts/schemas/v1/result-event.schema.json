@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qaechi.github.io/schemas/v1/result-event.schema.json",
+  "description": "Kafka topic `qaechi.parse.results`, key = documentId. One per finished job.",
+  "properties": {
+    "specVersion": {
+      "const": "1",
+      "default": "1",
+      "title": "Specversion",
+      "type": "string"
+    },
+    "jobId": {
+      "title": "Jobid",
+      "type": "string"
+    },
+    "documentId": {
+      "title": "Documentid",
+      "type": "string"
+    },
+    "docType": {
+      "title": "Doctype",
+      "type": "string"
+    },
+    "status": {
+      "enum": [
+        "succeeded",
+        "failed"
+      ],
+      "title": "Status",
+      "type": "string"
+    },
+    "resultId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Fetch with GET /results/{resultId}",
+      "title": "Resultid"
+    },
+    "route": {
+      "anyOf": [
+        {
+          "enum": [
+            "parser",
+            "llm",
+            "stub"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Route"
+    },
+    "groundedness": {
+      "anyOf": [
+        {
+          "enum": [
+            "yes",
+            "no",
+            "unknown"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Groundedness"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Error"
+    },
+    "attempts": {
+      "default": 0,
+      "title": "Attempts",
+      "type": "integer"
+    },
+    "finishedAt": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Finishedat"
+    }
+  },
+  "required": [
+    "jobId",
+    "documentId",
+    "docType",
+    "status"
+  ],
+  "title": "ResultEvent",
+  "type": "object"
+}

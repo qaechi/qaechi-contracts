@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://qaechi.github.io/schemas/v1/extraction.schema.json",
+  "$defs": {
+    "FieldValue": {
+      "properties": {
+        "value": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value"
+        },
+        "confidence": {
+          "default": 0.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confidence",
+          "type": "number"
+        },
+        "provenance": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Provenance"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "FieldValue",
+      "type": "object"
+    },
+    "LineItem": {
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "amount": {
+          "$ref": "#/$defs/FieldValue"
+        }
+      },
+      "required": [
+        "label",
+        "amount"
+      ],
+      "title": "LineItem",
+      "type": "object"
+    },
+    "Provenance": {
+      "description": "Where a value came from. `quote` is cut from the source as-is.",
+      "properties": {
+        "documentId": {
+          "title": "Documentid",
+          "type": "string"
+        },
+        "chunkId": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Chunkid"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "quote": {
+          "title": "Quote",
+          "type": "string"
+        }
+      },
+      "required": [
+        "documentId",
+        "quote"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "QuoteCheck": {
+      "properties": {
+        "checked": {
+          "default": 0,
+          "title": "Checked",
+          "type": "integer"
+        },
+        "notInSource": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notinsource",
+          "type": "array"
+        }
+      },
+      "title": "QuoteCheck",
+      "type": "object"
+    }
+  },
+  "description": "A proposal with evidence. `GET /results/{id}`. Callers decide whether to accept it.",
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "jobId": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Jobid"
+    },
+    "documentId": {
+      "title": "Documentid",
+      "type": "string"
+    },
+    "docType": {
+      "title": "Doctype",
+      "type": "string"
+    },
+    "route": {
+      "enum": [
+        "parser",
+        "llm",
+        "stub"
+      ],
+      "title": "Route",
+      "type": "string"
+    },
+    "parser": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parser"
+    },
+    "parserVersion": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Parserversion"
+    },
+    "fields": {
+      "additionalProperties": {
+        "$ref": "#/$defs/FieldValue"
+      },
+      "title": "Fields",
+      "type": "object"
+    },
+    "lines": {
+      "items": {
+        "$ref": "#/$defs/LineItem"
+      },
+      "title": "Lines",
+      "type": "array"
+    },
+    "total": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/FieldValue"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "groundedness": {
+      "default": "unknown",
+      "enum": [
+        "yes",
+        "no",
+        "unknown"
+      ],
+      "title": "Groundedness",
+      "type": "string"
+    },
+    "quoteCheck": {
+      "$ref": "#/$defs/QuoteCheck"
+    },
+    "stub": {
+      "default": false,
+      "description": "True when nothing was read; never real values",
+      "title": "Stub",
+      "type": "boolean"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    },
+    "payload": {
+      "additionalProperties": true,
+      "title": "Payload",
+      "type": "object"
+    },
+    "createdAt": {
+      "format": "date-time",
+      "title": "Createdat",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "documentId",
+    "docType",
+    "route",
+    "createdAt"
+  ],
+  "title": "Extraction",
+  "type": "object"
+}
