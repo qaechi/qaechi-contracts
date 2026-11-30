@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "qaechi-contracts"
-version = "0.0.0"
+version = "1.0.0"
 description = "Message and API contracts shared by Qaechi modules: Python models and JSON Schemas."
 readme = "README.md"
 license = "Apache-2.0"
