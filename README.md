@@ -1,8 +1,8 @@
 # qaechi-contracts
 
-The messages and API shapes every [Qaechi](https://qaechi.github.io/) module speaks: Python models
+The messages and API shapes every [qaechi](https://qaechi.github.io/) module speaks: Python models
 and JSON Schemas. Build a producer, a consumer or a client in any language against these and it
-works with any Qaechi release of the same major version.
+works with any qaechi release of the same major version.
 
 [한국어](README.ko.md) | [How the modules fit together](https://qaechi.github.io/modules/)
 
@@ -38,7 +38,7 @@ Default topics are in `Topics`; every module lets you rename them.
 - Within a major version fields are only **added**, and only as optional. Readers ignore fields
   they do not know, so an older consumer keeps working with a newer producer.
 - A breaking change means `specVersion: "2"`, a new major release of this package, and a period
-  in which Qaechi modules read both.
+  in which qaechi modules read both.
 - **The major version of qaechi-contracts is the compatibility line.** Servers and clients that
   share it can be upgraded independently.
 

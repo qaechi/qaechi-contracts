@@ -1,8 +1,8 @@
 # qaechi-contracts
 
-모든 [Qaechi](https://qaechi.github.io/) 모듈이 주고받는 메시지와 API 형식입니다. Python 모델과 JSON
+모든 [qaechi](https://qaechi.github.io/) 모듈이 주고받는 메시지와 API 형식입니다. Python 모델과 JSON
 Schema로 제공합니다. 이 형식에 맞춰 발행자, 구독자, 클라이언트를 어떤 언어로 만들든 같은 메이저 버전의
-Qaechi 릴리스와 함께 동작합니다.
+qaechi 릴리스와 함께 동작합니다.
 
 [English](README.md) | [모듈 구성](https://qaechi.github.io/modules/)
 
@@ -37,7 +37,7 @@ event = ResultEvent.model_validate_json(record.value())   # Topics.RESULTS에서
 - 모든 메시지에는 `specVersion`이 있습니다. 지금은 **1**입니다.
 - 같은 메이저 버전 안에서는 필드를 **추가만** 하고, 추가하는 필드는 선택 항목입니다. 읽는 쪽은 모르는
   필드를 무시하므로, 오래된 구독자도 새 발행자와 계속 동작합니다.
-- 호환이 깨지는 변경은 `specVersion: "2"`, 이 패키지의 새 메이저 릴리스, 그리고 Qaechi 모듈이 두 버전을
+- 호환이 깨지는 변경은 `specVersion: "2"`, 이 패키지의 새 메이저 릴리스, 그리고 qaechi 모듈이 두 버전을
   모두 읽는 전환 기간을 뜻합니다.
 - **qaechi-contracts의 메이저 버전이 호환성의 기준입니다.** 같은 메이저 버전을 쓰는 서버와 클라이언트는
   따로 올려도 됩니다.
