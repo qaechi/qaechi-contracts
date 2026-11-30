@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/qaechi/qaechi-contracts/compare/qaechi-contracts-v1.0.0...qaechi-contracts-v1.0.1) (2026-11-30)
+
+
+### Documentation
+
+* write the brand name as qaechi ([c5ace2b](https://github.com/qaechi/qaechi-contracts/commit/c5ace2beb95924d522d7d1fc5661bf647610a5ff))
+* write the brand name as qaechi ([cbb8dc5](https://github.com/qaechi/qaechi-contracts/commit/cbb8dc5bee31e2a7cb118058c430eae5a4ffd4b1))
+
 ## 1.0.0 (2026-11-30)
 
 
