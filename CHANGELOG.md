@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.1.0](https://github.com/qaechi/qaechi-contracts/compare/qaechi-contracts-v1.0.1...qaechi-contracts-v1.1.0) (2026-12-03)
+
+
+### Features
+
+* add runId, errorCode and the batch jobs topic (v1.1) ([#5](https://github.com/qaechi/qaechi-contracts/issues/5)) ([5699cba](https://github.com/qaechi/qaechi-contracts/commit/5699cbac5a84d3680a97db6e47e037bee7b55fea))
+
 ## [1.0.1](https://github.com/qaechi/qaechi-contracts/compare/qaechi-contracts-v1.0.0...qaechi-contracts-v1.0.1) (2026-11-30)
 
 
