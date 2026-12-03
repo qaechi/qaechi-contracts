@@ -88,6 +88,34 @@
       "default": null,
       "title": "Error"
     },
+    "errorCode": {
+      "anyOf": [
+        {
+          "maxLength": 64,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Machine-readable failure class (see ERROR_CODES); treat unknown values as 'internal'. Since 1.1",
+      "title": "Errorcode"
+    },
+    "runId": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The runId of the job message, returned as is. Since 1.1",
+      "title": "Runid"
+    },
     "attempts": {
       "default": 0,
       "title": "Attempts",

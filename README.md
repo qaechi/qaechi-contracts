@@ -32,6 +32,12 @@ event = ResultEvent.model_validate_json(record.value())   # from Topics.RESULTS
 Headers: `traceparent` (W3C trace context) on every message, `qaechi-error` on DLQ copies.
 Default topics are in `Topics`; every module lets you rename them.
 
+Batch runs (since 1.1, all optional): `JobMessage.runId` names the run a job belongs to and the
+worker returns it as `ResultEvent.runId`. `ResultEvent.errorCode` classifies a failure for
+machines (`source_not_found`, `timeout`, `rate_limited`, ... in `ERROR_CODES`); it is an open
+string, so treat a code you do not know as `internal`. `Topics.BATCH_JOBS` is the conventional
+name when batch jobs get their own topic and workers.
+
 ## Compatibility rules
 
 - Every message carries `specVersion`. This is version **1**.

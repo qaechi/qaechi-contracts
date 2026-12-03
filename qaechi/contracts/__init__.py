@@ -7,6 +7,7 @@ are published at https://github.com/qaechi/qaechi-contracts/tree/main/qaechi/con
 """
 
 from .models import (
+    ERROR_CODES,
     SPEC_VERSION,
     Extraction,
     FieldSpec,
@@ -23,6 +24,7 @@ from .topics import Headers, Topics, schema_path
 __version__ = "1.0.1"  # x-release-please-version
 
 __all__ = [
+    "ERROR_CODES",
     "SPEC_VERSION",
     "Extraction",
     "FieldSpec",

@@ -5,7 +5,14 @@ from datetime import datetime, timezone
 import pytest
 from jsonschema import Draft202012Validator
 
-from qaechi.contracts import JobMessage, JobRequest, ResultEvent, Topics, schema_path
+from qaechi.contracts import (
+    ERROR_CODES,
+    JobMessage,
+    JobRequest,
+    ResultEvent,
+    Topics,
+    schema_path,
+)
 from qaechi.contracts.export import main as export_main
 
 
@@ -53,6 +60,45 @@ def test_topics_have_stable_defaults():
     assert Topics.JOBS == "qaechi.parse.jobs" and Topics.RESULTS == "qaechi.parse.results"
 
 
+# 1.1: optional runId and errorCode for batch runs ----------------------------------------------
+
+def test_run_id_and_error_code_round_trip():
+    msg = JobMessage(job_id="qb-r1-0-a1", run_id="r1",
+                     request=JobRequest(document_id="d", source="a.pdf", doc_type="invoice"))
+    body = json.loads(msg.to_json())
+    assert body["runId"] == "r1"
+    validator("job-message").validate(body)
+
+    event = ResultEvent(job_id="qb-r1-0-a1", run_id="r1", document_id="d", doc_type="invoice",
+                        status="failed", error="source not found: a.pdf",
+                        error_code="source_not_found")
+    body = json.loads(event.to_json())
+    assert body["runId"] == "r1" and body["errorCode"] == "source_not_found"
+    validator("result-event").validate(body)
+
+
+def test_messages_without_the_1_1_fields_still_validate():
+    old = {"specVersion": "1", "jobId": "j",
+           "request": {"documentId": "d", "source": "s", "docType": "t"}}
+    validator("job-message").validate(old)
+    assert JobMessage.model_validate(old).run_id is None
+    event = ResultEvent.model_validate({"specVersion": "1", "jobId": "j", "documentId": "d",
+                                        "docType": "t", "status": "failed", "error": "x"})
+    assert event.error_code is None and event.run_id is None
+
+
+def test_error_code_is_an_open_string():
+    # Not an enum: a code added later must not break older readers.
+    event = ResultEvent(job_id="j", document_id="d", doc_type="t", status="failed",
+                        error_code="added_later")
+    validator("result-event").validate(json.loads(event.to_json()))
+    assert "internal" in ERROR_CODES and len(set(ERROR_CODES)) == len(ERROR_CODES)
+
+
+def test_batch_topic_name():
+    assert Topics.BATCH_JOBS == "qaechi.batch.jobs"
+
+
 # Compatibility with the released parser: CI installs qaechi-parser and sets this flag.
 needs_parser = pytest.mark.skipif(not os.getenv("QAECHI_TEST_PARSER_COMPAT"),
                                   reason="set QAECHI_TEST_PARSER_COMPAT=1 with qaechi-parser installed")
@@ -79,3 +125,14 @@ def test_parser_messages_validate(tmp_path, monkeypatch):
     body = result.model_dump(mode="json", by_alias=True)
     validator("extraction").validate(body)
     assert JobMessage.model_validate_json(jobqueue.encode_job("j-1", req)).job_id == "j-1"
+
+
+@needs_parser
+def test_released_parser_reads_a_1_1_job_message():
+    # A batch coordinator adds runId; a parser that predates 1.1 must still run the job.
+    from qaechi.parser import jobqueue
+
+    msg = JobMessage(job_id="qb-r1-0-a1", run_id="r1",
+                     request=JobRequest(document_id="d-1", source="ledger.csv", doc_type="ledger"))
+    job_id, req = jobqueue.decode_job(msg.to_json())
+    assert job_id == "qb-r1-0-a1" and req.document_id == "d-1"
