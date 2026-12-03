@@ -32,6 +32,11 @@ event = ResultEvent.model_validate_json(record.value())   # Topics.RESULTS에서
 헤더: 모든 메시지에 `traceparent`(W3C trace context), DLQ로 보낸 사본에 `qaechi-error`.
 기본 토픽 이름은 `Topics`에 있고, 모든 모듈에서 바꿀 수 있습니다.
 
+배치 실행(1.1부터, 모두 선택 필드): `JobMessage.runId`는 작업이 속한 실행을 가리키고, worker가
+`ResultEvent.runId`로 그대로 돌려줍니다. `ResultEvent.errorCode`는 기계가 읽는 실패 분류입니다
+(`source_not_found`, `timeout`, `rate_limited` 등, `ERROR_CODES` 참고). 열린 문자열이므로 모르는 값은
+`internal`로 취급합니다. 배치 작업을 별도 토픽과 worker로 돌릴 때는 관례상 `Topics.BATCH_JOBS`를 씁니다.
+
 ## 호환성 규칙
 
 - 모든 메시지에는 `specVersion`이 있습니다. 지금은 **1**입니다.

@@ -11,6 +11,7 @@ class Topics:
     RESULTS = "qaechi.parse.results"      # ResultEvent, key = documentId
     JOBS_DLQ = "qaechi.parse.jobs.dlq"    # job messages a worker could not read
     SINK_DLQ = "qaechi.sink.dlq"          # result events a sink could not write
+    BATCH_JOBS = "qaechi.batch.jobs"      # optional: batch jobs on their own topic and workers (1.1)
 
 
 class Headers:

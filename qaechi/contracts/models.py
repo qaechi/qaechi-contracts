@@ -21,6 +21,20 @@ JobStatus = Literal["queued", "running", "succeeded", "failed"]
 FinalStatus = Literal["succeeded", "failed"]
 Value = str | int | float | None
 
+ERROR_CODES = (
+    "source_not_found",     # the source path does not exist
+    "source_too_large",     # over the parser's size limit
+    "unsupported_format",   # a file type the parser cannot read
+    "invalid_request",      # the job request failed validation
+    "timeout",              # the job ran past its time limit
+    "rate_limited",         # an upstream model API refused for rate limits
+    "upstream_error",       # an upstream model API failed
+    "max_attempts",         # the worker gave up after its delivery attempts
+    "internal",             # anything else
+)
+"""Known `ResultEvent.errorCode` values. It is a string, not an enum: new codes may be added
+within v1, and a reader must treat a code it does not know as `internal`."""
+
 
 def to_camel(name: str) -> str:
     head, *rest = name.split("_")
@@ -66,6 +80,9 @@ class JobMessage(Base):
     spec_version: Literal["1"] = SPEC_VERSION
     job_id: str = Field(min_length=1, max_length=200)
     request: JobRequest
+    run_id: str | None = Field(default=None, min_length=1, max_length=200,
+                               description="Batch run this job belongs to; absent for a single job. "
+                                           "Since 1.1")
 
 
 # Results --------------------------------------------------------------------------------------
@@ -128,6 +145,11 @@ class ResultEvent(Base):
     route: Route | None = None
     groundedness: Groundedness | None = None
     error: str | None = None
+    error_code: str | None = Field(default=None, max_length=64,
+                                   description="Machine-readable failure class (see ERROR_CODES); "
+                                               "treat unknown values as 'internal'. Since 1.1")
+    run_id: str | None = Field(default=None, max_length=200,
+                               description="The runId of the job message, returned as is. Since 1.1")
     attempts: int = 0
     finished_at: datetime | None = None
 

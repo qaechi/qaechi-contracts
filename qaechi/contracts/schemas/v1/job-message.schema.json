@@ -135,6 +135,21 @@
     },
     "request": {
       "$ref": "#/$defs/JobRequest"
+    },
+    "runId": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Batch run this job belongs to; absent for a single job. Since 1.1",
+      "title": "Runid"
     }
   },
   "required": [
