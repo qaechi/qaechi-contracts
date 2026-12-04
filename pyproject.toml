@@ -33,7 +33,8 @@ dev = [
 ]
 
 [project.urls]
-Homepage = "https://github.com/qaechi/qaechi-contracts"
+Homepage = "https://qaechi.github.io/"
+Source = "https://github.com/qaechi/qaechi-contracts"
 Documentation = "https://qaechi.github.io/modules/"
 Issues = "https://github.com/qaechi/qaechi-contracts/issues"
 Changelog = "https://github.com/qaechi/qaechi-contracts/blob/main/CHANGELOG.md"
