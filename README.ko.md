@@ -1,10 +1,10 @@
 # qaechi-contracts
 
-모든 [qaechi](https://qaechi.github.io/) 모듈이 주고받는 메시지와 API 형식입니다. Python 모델과 JSON
+모든 [qaechi](https://qaechi.github.io/ko/) 모듈이 주고받는 메시지와 API 형식입니다. Python 모델과 JSON
 Schema로 제공합니다. 이 형식에 맞춰 발행자, 구독자, 클라이언트를 어떤 언어로 만들든 같은 메이저 버전의
 qaechi 릴리스와 함께 동작합니다.
 
-[English](README.md) | [모듈 구성](https://qaechi.github.io/modules/)
+[English](README.md) | [모듈 구성](https://qaechi.github.io/ko/modules/)
 
 ```bash
 pip install qaechi-contracts
