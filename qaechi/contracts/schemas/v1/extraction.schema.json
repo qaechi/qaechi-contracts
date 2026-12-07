@@ -95,6 +95,20 @@
         "quote": {
           "title": "Quote",
           "type": "string"
+        },
+        "locator": {
+          "anyOf": [
+            {
+              "maxLength": 500,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Position inside the document, e.g. an HTML #anchor or CSS path; absent for paged formats. Since 1.2",
+          "title": "Locator"
         }
       },
       "required": [
@@ -242,6 +256,20 @@
       "format": "date-time",
       "title": "Createdat",
       "type": "string"
+    },
+    "sourceUrl": {
+      "anyOf": [
+        {
+          "maxLength": 2000,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "The sourceUrl of the request, returned as is. Since 1.2",
+      "title": "Sourceurl"
     }
   },
   "required": [

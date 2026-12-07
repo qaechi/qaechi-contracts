@@ -72,6 +72,10 @@ class JobRequest(Base):
     source_kind: str | None = Field(default=None, max_length=64)
     requested_by: str | None = Field(default=None, max_length=200,
                                      description="Audit only; the parser does not authorize users")
+    source_url: str | None = Field(default=None, max_length=2000,
+                                   description="Where the source was originally published, for "
+                                               "records and links only; the parser never fetches "
+                                               "it. Since 1.2")
 
 
 class JobMessage(Base):
@@ -94,6 +98,9 @@ class Provenance(Base):
     chunk_id: int | None = None
     page: int | None = None
     quote: str
+    locator: str | None = Field(default=None, max_length=500,
+                                description="Position inside the document, e.g. an HTML #anchor "
+                                            "or CSS path; absent for paged formats. Since 1.2")
 
 
 class FieldValue(Base):
@@ -131,6 +138,9 @@ class Extraction(Base):
     notes: list[str] = Field(default_factory=list)
     payload: dict[str, Any] = Field(default_factory=dict)
     created_at: datetime
+    source_url: str | None = Field(default=None, max_length=2000,
+                                   description="The sourceUrl of the request, returned as is. "
+                                               "Since 1.2")
 
 
 class ResultEvent(Base):

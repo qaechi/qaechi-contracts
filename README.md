@@ -38,6 +38,11 @@ machines (`source_not_found`, `timeout`, `rate_limited`, ... in `ERROR_CODES`); 
 string, so treat a code you do not know as `internal`. `Topics.BATCH_JOBS` is the conventional
 name when batch jobs get their own topic and workers.
 
+Web documents (since 1.2, all optional): `Provenance.locator` points inside a document that has
+no fixed pages, such as an HTML `#anchor` or CSS path. `JobRequest.sourceUrl` records where the
+source was published and comes back as `Extraction.sourceUrl`, so a reader can link a value to
+its origin. The parser never fetches `sourceUrl`; it reads only the stored `source`.
+
 ## Compatibility rules
 
 - Every message carries `specVersion`. This is version **1**.

@@ -37,6 +37,11 @@ event = ResultEvent.model_validate_json(record.value())   # Topics.RESULTS에서
 (`source_not_found`, `timeout`, `rate_limited` 등, `ERROR_CODES` 참고). 열린 문자열이므로 모르는 값은
 `internal`로 취급합니다. 배치 작업을 별도 토픽과 worker로 돌릴 때는 관례상 `Topics.BATCH_JOBS`를 씁니다.
 
+웹 문서(1.2부터, 모두 선택 필드): `Provenance.locator`는 HTML `#anchor`나 CSS 경로처럼 쪽 번호가 정해지지
+않은 문서 안의 위치를 가리킵니다. `JobRequest.sourceUrl`은 원본이 게시된 주소를 기록하며
+`Extraction.sourceUrl`로 그대로 돌아오므로, 값의 근거를 원문 링크로 보여 줄 수 있습니다. parser는
+`sourceUrl`을 가져오지 않고 저장된 `source`만 읽습니다.
+
 ## 호환성 규칙
 
 - 모든 메시지에는 `specVersion`이 있습니다. 지금은 **1**입니다.
