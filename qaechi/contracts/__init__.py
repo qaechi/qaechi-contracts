@@ -21,7 +21,7 @@ from .models import (
 )
 from .topics import Headers, Topics, schema_path
 
-__version__ = "1.1.0"  # x-release-please-version
+__version__ = "1.2.0"  # x-release-please-version
 
 __all__ = [
     "ERROR_CODES",
