@@ -7,8 +7,11 @@ from jsonschema import Draft202012Validator
 
 from qaechi.contracts import (
     ERROR_CODES,
+    Extraction,
+    FieldValue,
     JobMessage,
     JobRequest,
+    Provenance,
     ResultEvent,
     Topics,
     schema_path,
@@ -136,3 +139,39 @@ def test_released_parser_reads_a_1_1_job_message():
                      request=JobRequest(document_id="d-1", source="ledger.csv", doc_type="ledger"))
     job_id, req = jobqueue.decode_job(msg.to_json())
     assert job_id == "qb-r1-0-a1" and req.document_id == "d-1"
+
+
+# 1.2: optional locator and sourceUrl for web documents -----------------------------------------
+
+def test_locator_and_source_url_round_trip():
+    req = JobRequest(document_id="d", source="crawl/www.example.org/ab.html", doc_type="notice",
+                     source_url="https://www.example.org/notice/view?id=7")
+    body = json.loads(JobMessage(job_id="j", request=req).to_json())
+    assert body["request"]["sourceUrl"] == "https://www.example.org/notice/view?id=7"
+    validator("job-message").validate(body)
+    validator("job-request").validate(body["request"])
+
+    result = Extraction(
+        id="r", document_id="d", doc_type="notice", route="llm",
+        source_url=req.source_url, created_at=datetime.now(timezone.utc),
+        fields={"title": FieldValue(value="Notice", confidence=0.9, provenance=Provenance(
+            document_id="d", page=2, quote="Notice", locator="#section-2"))})
+    body = json.loads(result.to_json())
+    assert body["sourceUrl"] == req.source_url
+    assert body["fields"]["title"]["provenance"]["locator"] == "#section-2"
+    validator("extraction").validate(body)
+    assert Extraction.model_validate(body) == result
+
+
+def test_messages_without_the_1_2_fields_still_validate():
+    prov = Provenance.model_validate({"documentId": "d", "page": 1, "quote": "x"})
+    assert prov.locator is None
+    req = JobRequest.model_validate({"documentId": "d", "source": "s", "docType": "t"})
+    assert req.source_url is None
+
+
+def test_locator_and_source_url_have_length_limits():
+    with pytest.raises(ValueError):
+        Provenance(document_id="d", quote="x", locator="#" * 501)
+    with pytest.raises(ValueError):
+        JobRequest(document_id="d", source="s", doc_type="t", source_url="h" * 2001)

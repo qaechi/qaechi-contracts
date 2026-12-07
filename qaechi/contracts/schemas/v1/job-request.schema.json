@@ -108,6 +108,20 @@
       "default": null,
       "description": "Audit only; the parser does not authorize users",
       "title": "Requestedby"
+    },
+    "sourceUrl": {
+      "anyOf": [
+        {
+          "maxLength": 2000,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Where the source was originally published, for records and links only; the parser never fetches it. Since 1.2",
+      "title": "Sourceurl"
     }
   },
   "required": [
