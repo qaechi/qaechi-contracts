@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/qaechi/qaechi-contracts/compare/qaechi-contracts-v1.1.0...qaechi-contracts-v1.2.0) (2026-12-07)
+
+
+### Features
+
+* add Provenance.locator and sourceUrl for web documents (v1.2) ([#9](https://github.com/qaechi/qaechi-contracts/issues/9)) ([37a8978](https://github.com/qaechi/qaechi-contracts/commit/37a8978735cab073be9518aabe48fb3eaa0455e4))
+
 ## [1.1.0](https://github.com/qaechi/qaechi-contracts/compare/qaechi-contracts-v1.0.1...qaechi-contracts-v1.1.0) (2026-12-03)
 
 
