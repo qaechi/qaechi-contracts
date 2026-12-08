@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/qaechi/qaechi-contracts/compare/qaechi-contracts-v1.2.0...qaechi-contracts-v1.3.0) (2026-12-08)
+
+
+### Features
+
+* add Provenance.ocr for values read by OCR (v1.3) ([#11](https://github.com/qaechi/qaechi-contracts/issues/11)) ([cacfeac](https://github.com/qaechi/qaechi-contracts/commit/cacfeacb0308a06c13390dd83b1c87e47ffd3548))
+
 ## [1.2.0](https://github.com/qaechi/qaechi-contracts/compare/qaechi-contracts-v1.1.0...qaechi-contracts-v1.2.0) (2026-12-07)
 
 
