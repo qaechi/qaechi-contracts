@@ -42,6 +42,10 @@ event = ResultEvent.model_validate_json(record.value())   # Topics.RESULTS에서
 `Extraction.sourceUrl`로 그대로 돌아오므로, 값의 근거를 원문 링크로 보여 줄 수 있습니다. parser는
 `sourceUrl`을 가져오지 않고 저장된 `source`만 읽습니다.
 
+스캔 문서(1.3부터, 선택 필드): `Provenance.ocr`는 값이 나온 쪽을 OCR로 읽었을 때(텍스트 층이 없는 PDF 쪽이나
+이미지 파일) `true`입니다. 이때 인용 확인은 인용문이 OCR 텍스트에 있다는 것만 보장하고, OCR은 숫자를 잘못 읽기도
+하므로(`1,284,330`을 `1.284.330`으로) 이 값은 검토로 보냅니다. 필드가 없으면 `false`입니다.
+
 ## 호환성 규칙
 
 - 모든 메시지에는 `specVersion`이 있습니다. 지금은 **1**입니다.
