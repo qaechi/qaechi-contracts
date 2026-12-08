@@ -175,3 +175,20 @@ def test_locator_and_source_url_have_length_limits():
         Provenance(document_id="d", quote="x", locator="#" * 501)
     with pytest.raises(ValueError):
         JobRequest(document_id="d", source="s", doc_type="t", source_url="h" * 2001)
+
+
+# 1.3: optional ocr flag on provenance ----------------------------------------------------------
+
+def test_ocr_flag_round_trips_and_defaults_to_false():
+    result = Extraction(
+        id="r", document_id="d", doc_type="invoice", route="llm",
+        created_at=datetime.now(timezone.utc),
+        fields={"total": FieldValue(value=1284330, confidence=0.8, provenance=Provenance(
+            document_id="d", page=3, quote="합계 1,284,330", ocr=True))})
+    body = json.loads(result.to_json())
+    assert body["fields"]["total"]["provenance"]["ocr"] is True
+    validator("extraction").validate(body)
+    assert Extraction.model_validate(body) == result
+
+    # A 1.2 writer leaves the field out: not OCR.
+    assert Provenance.model_validate({"documentId": "d", "page": 1, "quote": "x"}).ocr is False

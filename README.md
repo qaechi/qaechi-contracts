@@ -43,6 +43,11 @@ no fixed pages, such as an HTML `#anchor` or CSS path. `JobRequest.sourceUrl` re
 source was published and comes back as `Extraction.sourceUrl`, so a reader can link a value to
 its origin. The parser never fetches `sourceUrl`; it reads only the stored `source`.
 
+Scanned documents (since 1.3, optional): `Provenance.ocr` is `true` when the value's page was read
+by OCR (a PDF page without a text layer, or an image file). The quote check then only proves the
+quote is in the OCR text, and OCR misreads digits (`1,284,330` as `1.284.330`), so send these
+values for review. Absent means `false`.
+
 ## Compatibility rules
 
 - Every message carries `specVersion`. This is version **1**.

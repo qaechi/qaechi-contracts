@@ -101,6 +101,10 @@ class Provenance(Base):
     locator: str | None = Field(default=None, max_length=500,
                                 description="Position inside the document, e.g. an HTML #anchor "
                                             "or CSS path; absent for paged formats. Since 1.2")
+    ocr: bool = Field(default=False,
+                      description="True when the page was read by OCR (a scanned PDF page or an "
+                                  "image). The quote then matches the OCR text, which may differ "
+                                  "from the paper, so send the value for review. Since 1.3")
 
 
 class FieldValue(Base):
