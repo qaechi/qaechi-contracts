@@ -18,6 +18,7 @@ from .models import (
     Provenance,
     QuoteCheck,
     ResultEvent,
+    SecurityReport,
 )
 from .topics import Headers, Topics, schema_path
 
@@ -36,6 +37,7 @@ __all__ = [
     "Provenance",
     "QuoteCheck",
     "ResultEvent",
+    "SecurityReport",
     "Topics",
     "schema_path",
 ]

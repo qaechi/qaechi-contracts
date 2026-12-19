@@ -26,6 +26,12 @@
           "maxLength": 500,
           "title": "Description",
           "type": "string"
+        },
+        "sensitive": {
+          "default": false,
+          "description": "True when the value itself is personal data, such as an ID number: the parser covers the ID numbers it finds in the value as well as in the quote before it stores the result. Names and addresses are not covered. Since 1.4",
+          "title": "Sensitive",
+          "type": "boolean"
         }
       },
       "required": [

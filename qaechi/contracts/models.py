@@ -57,6 +57,11 @@ class FieldSpec(Base):
     name: str = Field(pattern=r"^[A-Za-z_][A-Za-z0-9_]{0,63}$")
     kind: FieldKind = "text"
     description: str = Field(default="", max_length=500)
+    sensitive: bool = Field(default=False,
+                            description="True when the value itself is personal data, such as an "
+                                        "ID number: the parser covers the ID numbers it finds in "
+                                        "the value as well as in the quote before it stores the "
+                                        "result. Names and addresses are not covered. Since 1.4")
 
 
 class JobRequest(Base):
@@ -105,6 +110,10 @@ class Provenance(Base):
                       description="True when the page was read by OCR (a scanned PDF page or an "
                                   "image). The quote then matches the OCR text, which may differ "
                                   "from the paper, so send the value for review. Since 1.3")
+    masked: bool = Field(default=False,
+                         description="True when ID numbers in the quote, or in the value of a "
+                                     "sensitive field, were covered before the result was stored. "
+                                     "The quote check ran on the full quote first. Since 1.4")
 
 
 class FieldValue(Base):
@@ -121,6 +130,23 @@ class LineItem(Base):
 class QuoteCheck(Base):
     checked: int = 0
     not_in_source: list[str] = Field(default_factory=list)
+
+
+class SecurityReport(Base):
+    """What the parser's security checks found in one document: pages and counts, never text."""
+
+    hidden_text_pages: list[int] = Field(default_factory=list,
+                                         description="Pages with text no reader sees, left out "
+                                                     "of what the model read")
+    instruction_pages: list[int] = Field(default_factory=list,
+                                         description="Pages with visible lines that address the "
+                                                     "model")
+    masked_for_model: dict[str, int] = Field(default_factory=dict,
+                                             description="ID numbers replaced before a model call, "
+                                                         "by kind (rrn, brn, card, ...)")
+    masked_in_output: dict[str, int] = Field(default_factory=dict,
+                                             description="ID numbers covered in the stored result, "
+                                                         "by kind")
 
 
 class Extraction(Base):
@@ -145,6 +171,9 @@ class Extraction(Base):
     source_url: str | None = Field(default=None, max_length=2000,
                                    description="The sourceUrl of the request, returned as is. "
                                                "Since 1.2")
+    security: SecurityReport | None = Field(default=None,
+                                            description="Findings of the security checks; absent "
+                                                        "from writers before 1.4. Since 1.4")
 
 
 class ResultEvent(Base):

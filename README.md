@@ -48,6 +48,14 @@ by OCR (a PDF page without a text layer, or an image file). The quote check then
 quote is in the OCR text, and OCR misreads digits (`1,284,330` as `1.284.330`), so send these
 values for review. Absent means `false`.
 
+Security (since 1.4, all optional): `FieldSpec.sensitive` asks the parser to cover the ID numbers
+it finds in that field's value, not only in its quote, before it stores the result.
+`Provenance.masked` is `true` when the stored quote, or the value of a sensitive field, had ID
+numbers covered (`900101-1******`); the quote check ran on the full quote first, so `quoteCheck`
+still holds. `Extraction.security` reports what the parser's checks found, as page numbers and
+counts only: `hiddenTextPages`, `instructionPages`, `maskedForModel` and `maskedInOutput` (by
+kind, such as `rrn` or `brn`). Absent from writers before 1.4.
+
 ## Compatibility rules
 
 - Every message carries `specVersion`. This is version **1**.

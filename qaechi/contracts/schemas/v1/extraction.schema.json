@@ -115,6 +115,12 @@
           "description": "True when the page was read by OCR (a scanned PDF page or an image). The quote then matches the OCR text, which may differ from the paper, so send the value for review. Since 1.3",
           "title": "Ocr",
           "type": "boolean"
+        },
+        "masked": {
+          "default": false,
+          "description": "True when ID numbers in the quote, or in the value of a sensitive field, were covered before the result was stored. The quote check ran on the full quote first. Since 1.4",
+          "title": "Masked",
+          "type": "boolean"
         }
       },
       "required": [
@@ -140,6 +146,45 @@
         }
       },
       "title": "QuoteCheck",
+      "type": "object"
+    },
+    "SecurityReport": {
+      "description": "What the parser's security checks found in one document: pages and counts, never text.",
+      "properties": {
+        "hiddenTextPages": {
+          "description": "Pages with text no reader sees, left out of what the model read",
+          "items": {
+            "type": "integer"
+          },
+          "title": "Hiddentextpages",
+          "type": "array"
+        },
+        "instructionPages": {
+          "description": "Pages with visible lines that address the model",
+          "items": {
+            "type": "integer"
+          },
+          "title": "Instructionpages",
+          "type": "array"
+        },
+        "maskedForModel": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "ID numbers replaced before a model call, by kind (rrn, brn, card, ...)",
+          "title": "Maskedformodel",
+          "type": "object"
+        },
+        "maskedInOutput": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "ID numbers covered in the stored result, by kind",
+          "title": "Maskedinoutput",
+          "type": "object"
+        }
+      },
+      "title": "SecurityReport",
       "type": "object"
     }
   },
@@ -276,6 +321,18 @@
       "default": null,
       "description": "The sourceUrl of the request, returned as is. Since 1.2",
       "title": "Sourceurl"
+    },
+    "security": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/SecurityReport"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Findings of the security checks; absent from writers before 1.4. Since 1.4"
     }
   },
   "required": [
