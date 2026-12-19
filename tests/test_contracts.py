@@ -8,11 +8,13 @@ from jsonschema import Draft202012Validator
 from qaechi.contracts import (
     ERROR_CODES,
     Extraction,
+    FieldSpec,
     FieldValue,
     JobMessage,
     JobRequest,
     Provenance,
     ResultEvent,
+    SecurityReport,
     Topics,
     schema_path,
 )
@@ -192,3 +194,46 @@ def test_ocr_flag_round_trips_and_defaults_to_false():
 
     # A 1.2 writer leaves the field out: not OCR.
     assert Provenance.model_validate({"documentId": "d", "page": 1, "quote": "x"}).ocr is False
+
+
+# 1.4: sensitive fields, masked quotes and the security report ----------------------------------
+
+def test_sensitive_field_spec_round_trips_and_defaults_to_false():
+    req = JobRequest(document_id="d", source="s.pdf", doc_type="contract", fields=[
+        FieldSpec(name="resident_no", sensitive=True), FieldSpec(name="amount", kind="integer")])
+    body = json.loads(req.to_json())
+    assert body["fields"][0]["sensitive"] is True and body["fields"][1]["sensitive"] is False
+    validator("job-request").validate(body)
+    assert JobRequest.model_validate(body) == req
+    # A 1.3 writer leaves it out: not sensitive.
+    assert FieldSpec.model_validate({"name": "x"}).sensitive is False
+
+
+def test_masked_quote_and_security_report_round_trip():
+    result = Extraction(
+        id="r", document_id="d", doc_type="contract", route="llm",
+        created_at=datetime.now(timezone.utc),
+        fields={"resident_no": FieldValue(value="900101-1******", confidence=0.9, provenance=Provenance(
+            document_id="d", page=1, quote="주민등록번호: 900101-1******", masked=True))},
+        security=SecurityReport(hidden_text_pages=[2], instruction_pages=[3],
+                                masked_for_model={"rrn": 1, "brn": 2}, masked_in_output={"rrn": 1}))
+    body = json.loads(result.to_json())
+    assert body["fields"]["resident_no"]["provenance"]["masked"] is True
+    assert body["security"] == {"hiddenTextPages": [2], "instructionPages": [3],
+                                "maskedForModel": {"rrn": 1, "brn": 2}, "maskedInOutput": {"rrn": 1}}
+    validator("extraction").validate(body)
+    assert Extraction.model_validate(body) == result
+
+
+def test_writers_before_1_4_still_read():
+    body = {"id": "r", "documentId": "d", "docType": "t", "route": "parser",
+            "createdAt": "2026-12-18T00:00:00Z",
+            "fields": {"x": {"value": 1, "provenance": {"documentId": "d", "quote": "1"}}}}
+    validator("extraction").validate(body)
+    result = Extraction.model_validate(body)
+    assert result.security is None and result.fields["x"].provenance.masked is False
+
+
+def test_security_report_rejects_text_where_counts_belong():
+    with pytest.raises(ValueError):
+        SecurityReport(masked_in_output={"rrn": "900101-1234567"})

@@ -46,6 +46,13 @@ event = ResultEvent.model_validate_json(record.value())   # Topics.RESULTS에서
 이미지 파일) `true`입니다. 이때 인용 확인은 인용문이 OCR 텍스트에 있다는 것만 보장하고, OCR은 숫자를 잘못 읽기도
 하므로(`1,284,330`을 `1.284.330`으로) 이 값은 검토로 보냅니다. 필드가 없으면 `false`입니다.
 
+보안(1.4부터, 모두 선택 필드): `FieldSpec.sensitive`를 켜면 파서가 결과를 저장하기 전에 그 필드의 인용문뿐 아니라
+값에서도 찾은 식별번호를 가립니다. `Provenance.masked`는 저장된 인용문이나 민감 필드의 값에서 식별번호를
+가렸을 때(`900101-1******`) `true`입니다. 인용 확인은 가리기 전의 인용문으로 끝냈으므로 `quoteCheck`는 그대로
+믿을 수 있습니다. `Extraction.security`는 파서의 검사 결과를 쪽 번호와 건수로만 알려 줍니다. `hiddenTextPages`,
+`instructionPages`, 종류별(`rrn`, `brn` 등) `maskedForModel`과 `maskedInOutput`이 있습니다. 1.4 이전 작성자의
+결과에는 없습니다.
+
 ## 호환성 규칙
 
 - 모든 메시지에는 `specVersion`이 있습니다. 지금은 **1**입니다.
