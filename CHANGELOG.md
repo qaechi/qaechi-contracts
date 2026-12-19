@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.0](https://github.com/qaechi/qaechi-contracts/compare/qaechi-contracts-v1.3.0...qaechi-contracts-v1.4.0) (2026-12-19)
+
+
+### Features
+
+* add optional fields for sensitive values, masking and security findings (v1.4) ([#14](https://github.com/qaechi/qaechi-contracts/issues/14)) ([7cb890a](https://github.com/qaechi/qaechi-contracts/commit/7cb890a8f3e28976025261f2d8291ba80dbcc07d))
+
 ## [1.3.0](https://github.com/qaechi/qaechi-contracts/compare/qaechi-contracts-v1.2.0...qaechi-contracts-v1.3.0) (2026-12-08)
 
 
